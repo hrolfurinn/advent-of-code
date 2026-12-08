@@ -30,28 +30,10 @@ fn main() -> Result<()> {
         if count > max_labels[0].1 {
             max_labels[0] = (label, count);
             max_labels.sort_by_key(|t| t.1);
-            println!(
-                "HIGH: inserting ({},{}) and getting [{}]",
-                label,
-                count,
-                max_labels
-                    .iter()
-                    .map(|t| format!("({},{})", t.0, t.1))
-                    .format(",")
-            )
         }
         if count < min_labels[2].1 && count != 0 {
             min_labels[2] = (label, count);
             min_labels.sort_by_key(|t| t.1);
-            println!(
-                "LOW: inserting ({},{}) and getting [{}]",
-                label,
-                count,
-                min_labels
-                    .iter()
-                    .map(|t| format!("({},{})", t.0, t.1))
-                    .format(",")
-            )
         }
     });
 
