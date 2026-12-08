@@ -6,7 +6,7 @@ use std::fmt::{Display, Formatter};
 use std::fs::read_to_string;
 use std::hash::{Hash, Hasher};
 use std::io::{Read, Result};
-use std::ops::{Index, IndexMut};
+use std::ops::{Add, Index, IndexMut};
 
 #[derive(Eq, PartialEq, Clone, Copy, Debug)]
 pub struct Point {
@@ -23,7 +23,7 @@ impl Point {
     }
 
     pub fn dist(&self, other: &Self) -> u32 {
-        self.x.abs_diff(other.x) + self.y.abs_diff(other.x)
+        self.x.abs_diff(other.x) + self.y.abs_diff(other.y)
     }
 }
 
@@ -41,6 +41,7 @@ impl Hash for Point {
 }
 
 // Wrong for MinHeap
+// FIXME: I think this is in the wrong order
 impl Ord for Point {
     fn cmp(&self, other: &Self) -> Ordering {
         (other.x, other.y).cmp(&(self.x, self.y))
@@ -50,6 +51,17 @@ impl Ord for Point {
 impl PartialOrd for Point {
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
         (other.x, other.y).partial_cmp(&(self.x, self.y))
+    }
+}
+
+impl Add for Point {
+    type Output = Point;
+
+    fn add(self, rhs: Self) -> Self::Output {
+        Point {
+            x: self.x + rhs.x,
+            y: self.y + rhs.y,
+        }
     }
 }
 
@@ -73,13 +85,20 @@ pub struct Grid<T> {
 
 pub struct GridIntoIterator<T> {
     grid: Grid<T>,
-    index: Point,
+    pos: usize,
+}
+
+// To iterate over (point, &T)
+pub struct GridRefIter<'a, T> {
+    grid: &'a Grid<T>,
+    pos: usize,
 }
 
 impl Grid<u8> {
     pub fn parse(input: String) -> Self {
         let grid = input
             .lines()
+            .filter(|line| !line.is_empty())
             .map(|line| line.bytes().collect_vec())
             .collect_vec();
         Grid {
@@ -142,6 +161,55 @@ impl<T> IndexMut<Point> for Grid<T> {
     #[inline]
     fn index_mut(&mut self, index: Point) -> &mut Self::Output {
         &mut self.grid[index.y as usize * self.width + index.x as usize]
+    }
+}
+
+impl<T: Copy> IntoIterator for Grid<T> {
+    type Item = T;
+    type IntoIter = GridIntoIterator<T>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        GridIntoIterator { grid: self, pos: 0 }
+    }
+}
+
+impl<T: Copy> Iterator for GridIntoIterator<T> {
+    type Item = T;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.pos >= self.grid.grid.len() {
+            return None;
+        }
+
+        let value = self.grid.grid[self.pos];
+        self.pos += 1;
+        Some(value)
+    }
+}
+
+impl<'a, T> Iterator for GridRefIter<'a, T> {
+    type Item = (Point, &'a T);
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.pos >= self.grid.grid.len() {
+            return None;
+        }
+
+        let p = self.grid.to_point(self.pos);
+        let v = &self.grid.grid[self.pos];
+
+        self.pos += 1;
+
+        Some((p, v))
+    }
+}
+
+impl<'a, T> IntoIterator for &'a Grid<T> {
+    type Item = (Point, &'a T);
+    type IntoIter = GridRefIter<'a, T>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        GridRefIter { grid: self, pos: 0 }
     }
 }
 
@@ -218,7 +286,6 @@ pub fn a_star<T: Hash + Eq + Copy + Display>(
                 } else {
                     println!("Found no number value");
                 }
-
             }
         }
 
