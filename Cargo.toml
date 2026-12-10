@@ -5,6 +5,6 @@ members = [
   "2024/day-17",
   "2025/day-4",
   "2026/day-01",
-  "util", "2026/day-02",
+  "util", "2026/day-02", "2026/day-03",
 ]
 resolver = "3"

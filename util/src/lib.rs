@@ -6,12 +6,12 @@ use std::fmt::{Display, Formatter};
 use std::fs::read_to_string;
 use std::hash::{Hash, Hasher};
 use std::io::{Read, Result};
-use std::ops::{Add, Index, IndexMut};
+use std::ops::{Add, Index, IndexMut, Mul};
 
 #[derive(Eq, PartialEq, Clone, Copy, Debug)]
 pub struct Point {
-    x: i32,
-    y: i32,
+    pub x: i32,
+    pub y: i32,
 }
 
 impl Point {
@@ -61,6 +61,18 @@ impl Add for Point {
         Point {
             x: self.x + rhs.x,
             y: self.y + rhs.y,
+        }
+    }
+}
+
+// It'd be cool to have this be more generic
+impl Mul<i32> for Point {
+    type Output = Point;
+
+    fn mul(self, rhs: i32) -> Self::Output {
+        Point {
+            x: self.x * rhs,
+            y: self.y * rhs,
         }
     }
 }

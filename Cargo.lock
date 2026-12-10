@@ -3,29 +3,55 @@
 version = 4
 
 [[package]]
+name = "autocfg"
+version = "1.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
+
+[[package]]
+name = "counter"
+version = "0.7.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "66e8e052be91f1c8aae2c1d81307d9f6e67f5f37001e3ddee419e971e73f03bc"
+dependencies = [
+ "num-traits",
+]
+
+[[package]]
 name = "day-01"
 version = "0.1.0"
 dependencies = [
- "itertools",
+ "itertools 0.13.0",
  "util",
 ]
 
 [[package]]
 name = "day-02"
 version = "0.1.0"
+dependencies = [
+ "counter",
+]
+
+[[package]]
+name = "day-03"
+version = "0.1.0"
+dependencies = [
+ "itertools 0.15.0",
+ "util",
+]
 
 [[package]]
 name = "day-17"
 version = "0.1.0"
 dependencies = [
- "itertools",
+ "itertools 0.13.0",
 ]
 
 [[package]]
 name = "day-20"
 version = "0.1.0"
 dependencies = [
- "itertools",
+ "itertools 0.13.0",
  "util",
 ]
 
@@ -33,7 +59,7 @@ dependencies = [
 name = "day-4"
 version = "0.1.0"
 dependencies = [
- "itertools",
+ "itertools 0.13.0",
  "util",
 ]
 
@@ -53,8 +79,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "itertools"
+version = "0.15.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8b4baf93f58d4425749ca49a51c50ebab072c5df6994d08fed93541c331481dc"
+dependencies = [
+ "either",
+]
+
+[[package]]
+name = "num-traits"
+version = "0.2.19"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841"
+dependencies = [
+ "autocfg",
+]
+
+[[package]]
 name = "util"
 version = "0.1.0"
 dependencies = [
- "itertools",
+ "itertools 0.13.0",
 ]
