@@ -21,7 +21,7 @@ fn main() -> Result<()> {
     //  the current row with the one (x2-x1) below it. or no,
     //  just literally check those two points below
     let mut p1: u64 = 0;
-    let p2: u64 = 0;
+    let mut p2: u64 = 0;
 
     let grid = Grid::parse(input);
 
@@ -29,7 +29,8 @@ fn main() -> Result<()> {
         if val != &b'#' {
             continue;
         }
-        dbg!(point);
+
+        // p1
         let mut steps = 1;
         // we don't need to check further right than the grid size will allow
         while grid.contains(point + (E * steps)) && grid.contains(point + (S * steps)) {
@@ -40,6 +41,28 @@ fn main() -> Result<()> {
                 p1 += 1
             }
             steps += 1;
+        }
+
+        // p2
+        // we still base our search on the top-right corner
+        let mut stepx = 1;
+        // we don't need to check further right than the grid size will allow
+        while grid.contains(point + (E * stepx)) && grid.contains(point + (S * stepx)) {
+            let mut stepy = 0;
+            // each step down for the top right is a step left
+            // for the bottom left
+            // the bottom right
+            while grid.contains(point + (W * stepy)) && grid.contains(point + (S * (stepx + stepy)))
+            {
+                if grid[point + (E * stepx) + (S * stepy)] == b'#'
+                    && grid[point + (S * (stepx + stepy)) + E * (stepx - stepy)] == b'#'
+                    && grid[point + (W * stepy) + (S * stepx)] == b'#'
+                {
+                    p2 += 1;
+                }
+                stepy += 1;
+            }
+            stepx += 1;
         }
     }
 
