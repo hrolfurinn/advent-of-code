@@ -1,44 +1,50 @@
+use itertools::Itertools;
 use std::collections::HashSet;
 use std::fs::read_to_string;
 use std::io::Read;
 use util::*;
 
+fn get_instruction(line: &str) -> usize {
+    let line_len = line.len();
+    let padding = "?".repeat(line_len);
+    let padded_line = format!("{}{}", line, padding); // ugly
+    'lengthloop: for instruction_length in 1..=line_len - 1 {
+        let mut instruction = vec!['?'; instruction_length];
+        for copy_no in 0..=line_len / instruction_length {
+            let copy: Vec<char> = padded_line
+                [copy_no * instruction_length..(copy_no + 1) * instruction_length]
+                .chars()
+                .collect();
+            let Ok(new_instruction) = instruction
+                .iter()
+                .zip(copy)
+                .map(|(&i, c)| match (i, c == i, c) {
+                    ('?', false, _) => Ok(c),
+                    (_, false, '?') => Ok(i),
+                    (_, true, _) => Ok(i),
+                    _ => Err("Darn"),
+                })
+                .collect::<Result<Vec<char>, &str>>()
+            else {
+                continue 'lengthloop;
+            };
+            instruction = new_instruction;
+        }
+        return instruction_length;
+    }
+    return line_len;
+}
+
 fn main() {
     let test = false;
     let input = load_input(test);
     let mut p1 = 0;
-    'lineloop: for line in input.lines().filter(|l| !l.is_empty()) {
-        let line_len = line.len();
-        let padding = "?".repeat(line_len);
-        let padded_line = format!("{}{}", line, padding); // ugly
-        'lengthloop: for instruction_length in 1..=line_len - 1 {
-            let mut instruction = vec!['?'; instruction_length];
-            for copy_no in 0..=line_len / instruction_length {
-                let copy: Vec<char> = padded_line
-                    [copy_no * instruction_length..(copy_no + 1) * instruction_length]
-                    .chars()
-                    .collect();
-                let Ok(new_instruction) = instruction
-                    .iter()
-                    .zip(copy)
-                    .map(|(&i, c)| match (i, c == i, c) {
-                        ('?', false, _) => Ok(c),
-                        (_, false, '?') => Ok(i),
-                        (_, true, _) => Ok(i),
-                        _ => Err("Darn"),
-                    })
-                    .collect::<Result<Vec<char>, &str>>()
-                else {
-                    continue 'lengthloop;
-                };
-                instruction = new_instruction;
-            }
-            p1 += instruction_length;
-            continue 'lineloop;
-        }
-        p1 += line_len;
+    for line in input.lines().filter(|l| !l.is_empty()) {
+        p1 += get_instruction(line);
     }
-    println!("p1: {p1}")
+    let p2 = get_instruction(input.split('\n').join("").as_str());
+    println!("p1: {p1}");
+    println!("p2: {p2}");
 }
 
 fn load_input(test: bool) -> String {
